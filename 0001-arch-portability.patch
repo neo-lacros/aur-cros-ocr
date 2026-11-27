@@ -1,0 +1,41 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Shadichy <shadichy@blisslabs.org>
+Date: Sun, 22 Nov 2026 00:00:00 +0000
+Subject: [PATCH] arch: build libocr as shared library
+
+Build libocr as a shared library so downstream Arch packaging can install
+libocr.so explicitly. Keep ocr_service and ocr_tool linking against the
+same target.
+
+---
+ BUILD.gn | 8 ++++++--
+ 1 file changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/BUILD.gn b/BUILD.gn
+index 1111111..2222222 100644
+--- a/BUILD.gn
++++ b/BUILD.gn
+@@ -24,6 +24,7 @@ group("all") {
+ 
+ generate_mojom_bindings("ocr_mojo_bindings") {
+   mojo_root = "${platform2_root}"
++  use_pic = true
+   sources = [ "mojo/ocr_service.mojom" ]
+ }
+ 
+@@ -46,8 +47,11 @@ pkg_config("target_defaults") {
+   ]
+ }
+ 
+-source_set("libocr") {
+-  configs += [ ":target_defaults" ]
++shared_library("libocr") {
++  configs += [
++    ":target_defaults",
++    "//common-mk:visibility_default",
++  ]
+   deps = [ ":ocr_mojo_bindings" ]
+   sources = [
+     "daemon.cc",
+-- 
+2.47.1
