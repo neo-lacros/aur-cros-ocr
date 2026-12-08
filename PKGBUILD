@@ -22,7 +22,7 @@ arch=('x86_64')
 url='https://chromium.googlesource.com/chromiumos/platform2/+/HEAD/ocr'
 license=('BSD-3-Clause')
 depends=('tesseract' 'leptonica' 'cros-libchrome' 'cros-libbrillo' 'cros-mojo-service-manager')
-makedepends=('cros-common-mk' 'clang' 'compiler-rt' 'git' 'gn' 'lld' 'llvm' 'ninja' 'pkgconf' 'python')
+makedepends=('cros-common-mk' 'clang' 'compiler-rt' 'git' 'gn' 'lld' 'llvm' 'ninja' 'pkgconf' 'python' 'cros-dbus-client-headers' 'cros-protofiles' )
 source=(
   "git+https://chromium.googlesource.com/chromiumos/platform2.git"
   '0001-arch-portability.patch'
@@ -60,6 +60,11 @@ prepare() {
 }
 
 build() {
+  # Build images can ship protobuf.pc and protobuf-lite.pc with a Conflicts
+  # rule for identical versions; the conflict is spurious for our builds.
+  export PKG_CONFIG_IGNORE_CONFLICTS=1
+  # libc++ no longer includes <cstring>/<cstdint> transitively.
+  export CXXFLAGS="${CXXFLAGS:-} -include cstring -include cstdint"
   cd "${srcdir}/work"
   export CC=clang
   export CXX=clang++
